@@ -12,29 +12,69 @@ alfabeto_codificado = [
 print(alfabeto_padrao[2])      # c
 print(alfabeto_codificado[2])  # p56'''
 
-mensagem_codificada = ''
-mensagem_valida     = True
-
 # Validação alfabetos
 if len(alfabeto_padrao) == len(alfabeto_codificado):
 
-    mensagem_usuario = input('Dígite o que deseja codificar: ')
+    # Laço principal
+    while True:
 
-    # Codificação da mensagem
-    for letra in mensagem_usuario:
-        if letra in alfabeto_padrao:
-            indice = alfabeto_padrao.index(letra)
-            # print(indice, end='')
-            codigo = alfabeto_codificado[indice]
-            mensagem_codificada += codigo
-        else:
-            print(f'Caractere desconhecido: {letra}')
-            mensagem_valida = False
+        # Inicialização das variáveis
+        mensagem_codificada = ''
+        mensagem_valida     = True
+
+        # Menu
+        print('1 - CODIFICAR')
+        print('2 - DESCODIFICAR')
+        print('0 - SAIR')
+        
+        escolha_usuario = input('O que deseja? ').strip()
+
+        if escolha_usuario == '1':
+            mensagem_usuario = input('Dígite o que deseja codificar: ')
+
+            # Codificação da mensagem
+            for letra in mensagem_usuario:
+                if letra in alfabeto_padrao:
+                    indice = alfabeto_padrao.index(letra)
+                    # print(indice, end='')
+                    codigo = alfabeto_codificado[indice]
+                    mensagem_codificada += codigo
+                else:
+                    print(f'Caractere desconhecido: {letra}')
+                    mensagem_valida = False
+                    break
+                    
+            # Exibe Resultados
+            if mensagem_valida:
+                print(f'Mensagem codificada: {mensagem_codificada}')
+
+        # Decodificação
+        elif escolha_usuario == '2':
+                mensagem_usuario = input('Dígite a mensagem codificada: ')
+                mensagem_descodificada = ''
+
+                for i in range(0, len(mensagem_usuario), 3):
+                    codigo = mensagem_usuario[i:i + 3]
+                    if codigo in alfabeto_codificado:
+                        indice = alfabeto_codificado.index(codigo)
+                        letra  = alfabeto_padrao[indice]
+                        mensagem_descodificada += letra
+                    else:
+                        print(f'Código desconhecido: {codigo}')
+                        mensagem_valida = False
+                        break
+
+                        # Exibe Resultados
+                if mensagem_valida:
+                    print(f'Mensagem descodificada: {mensagem_descodificada}')
+
+        elif escolha_usuario == '0':
+            print('Programa encerrado.')
             break
-
-    # Exibe Resultados
-    if mensagem_valida:
-        print(f'Mensagem codificada: {mensagem_codificada}')
+        else:
+            print('Opção inválida.')
 
 else:
-    print('Erro: alfabeto com tamanhos incompátiveis.')
+    print('Erro: comprimento inválido')
+
+
