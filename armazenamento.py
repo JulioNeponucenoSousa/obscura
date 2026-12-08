@@ -4,7 +4,7 @@ from pathlib import Path
 from gerador import gerar_alfabeto
 from validar import validar_alfabeto
 
-# Transformei de uma lista para dupla, o conteudo nao precisa ser alterado
+# Transformei de uma lista para tupla, o conteudo nao precisa ser alterado
 CHAVES_OBRIGATORIAS = (
     'nome',
     'alfabeto_padrao',
@@ -131,22 +131,94 @@ def listar_alfabetos():
     alfabetos_validos = []
     alfabetos_invalidos = []
 
-    for caminho in DIRETORIO_DADOS.glob('*.json'):
+    for caminho in sorted(DIRETORIO_DADOS.glob('*.json')):
 
         try:
             dados = carregar_alfabeto(caminho)
 
+            alfabetos_validos.append({
+                'caminho': caminho,
+                'dados'  : dados
+            })
+
             # Adicionar o alfabeto a lista de válidos
         
         except (ValueError, TypeError, OSError) as erro:
-            print('a')
 
+            alfabetos_invalidos.append({
+                'caminho': caminho,
+                'erro': str(erro)
+            })
+
+
+    return alfabetos_validos, alfabetos_invalidos
+
+
+# Seleção de alfabetos
+# Encapsulamento da lógica de seleção para reduzir as
+# indentações e melhorar a legibilidade do código
+def selecionar_alfabeto(validos):
+    # Verificação da disponibilidade
+    if not validos:
+        print('Nenhum alfabeto válido disponivel.')
+        return None
+    
+    # Validação da entrada
+    try:
+        escolha = int(input('\nSelecione um alfabeto: '))
+
+    except ValueError:
+        print('Erro: Entrada inválida. Por favor, digite apenas números inteiros.')
+        return None
+
+    # Validação do intervalo
+    if not (1 <= escolha <= len(validos)):
+        print('Escolha inválida.')
+        return None
+
+    # Recuperação do alfabeto selecionado
+    indice = escolha - 1
+    alfabeto_selecionado = validos[indice]
+    caminho = alfabeto_selecionado['caminho']
+
+    try:
+        dados_selecionados = carregar_alfabeto(caminho)
+        
+    except (ValueError, TypeError, OSError) as erro:
+        print(f'Erro ao carregar o alfabeto: {erro}')
+        return None
+
+    else:
+        print(dados_selecionados['nome'])
+        print('Alfabeto selecionado com sucesso.')
+        return {
+            'caminho': caminho,
+            'dados': dados_selecionados
+        }
 
 
 if __name__ == '__main__':
-    dados = obter_alfabeto()
+    validos, invalidos = listar_alfabetos()
 
-    print(dados['nome'])
-    print(dados['alfabeto_padrao'])
-    print(dados['alfabeto_codificado'])
-    print(dados['tamanho_codigo'])
+
+    print('\nALFABETOS VÁLIDOS')
+
+    for indice, alfabeto in enumerate(validos, start=1):
+        nome = alfabeto['dados']['nome']
+        arquivo = alfabeto['caminho'].name
+
+        print(f'[{indice}] {nome} | {arquivo}')
+
+    print('\nALFABETOS INVÁLIDOS')
+
+    for alfabeto in invalidos:
+        print(alfabeto['caminho'].name)
+        print(alfabeto['erro'])
+
+    dados_selecionados = selecionar_alfabeto(validos)
+    
+
+
+        
+
+
