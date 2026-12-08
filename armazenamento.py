@@ -1,4 +1,5 @@
 import json
+import uuid
 from pathlib import Path
 from gerador import gerar_alfabeto
 from validar import validar_alfabeto
@@ -11,7 +12,10 @@ CHAVES_OBRIGATORIAS = (
     'tamanho_codigo'
 )
 
-CAMINHO = Path(__file__).resolve().parent / 'dados' / 'alfabeto.json'
+DIRETORIO_DADOS = Path(__file__).resolve().parent / 'dados'
+
+CAMINHO = DIRETORIO_DADOS / 'alfabeto.json'
+
 
 def validar_dados(dados):
 
@@ -42,24 +46,25 @@ def validar_dados(dados):
         dados['tamanho_codigo']
     )
 
-
-def salvar_alfabeto(dados):
+# O parâmetro caminho=CAMINHO estabelece um valor padrão
+def salvar_alfabeto(dados, caminho=CAMINHO):
 
     # Validação dos dados recebidos
     validar_dados(dados)
 
     # Garantir a existência do diretório
-    CAMINHO.parent.mkdir(parents=True, exist_ok=True)
+    caminho.parent.mkdir(parents=True, exist_ok=True)
 
     # Persistência dos dados em JSON
-    with open(CAMINHO, 'x', encoding='utf-8') as arquivo:
+    # O 'x' cria e escreve em um arquivo novo, falha com FileExistsError
+    with open(caminho, 'x', encoding='utf-8') as arquivo:
         json.dump(dados, arquivo, ensure_ascii=False, indent=4)
 
 
-def carregar_alfabeto():
+def carregar_alfabeto(caminho=CAMINHO):
 
     # Leitura dos dados
-    with open(CAMINHO, 'r', encoding='utf-8') as arquivo:
+    with open(caminho, 'r', encoding='utf-8') as arquivo:
         dados = json.load(arquivo)
 
     # Validação dos dados carregados
@@ -85,7 +90,59 @@ def obter_alfabeto():
     salvar_alfabeto(dados)
     return dados
 
-    
+# Criar novos alfabetos
+def criar_alfabeto(nome):
+    # Validação do nome
+    if not isinstance (nome, str):
+        raise TypeError('O nome deve ser uma string.')
+
+    if not nome.strip():
+        raise ValueError('O nome não pode ser vazio.')    
+
+    nome = nome.strip()
+
+    # Geração do identificador
+    identificador = uuid.uuid4().hex
+
+    # Definição do caminho
+    caminho = DIRETORIO_DADOS / f'{identificador}.json'
+
+    # Geração do alfabeto
+    alfabeto_padrao, alfabeto_codificado, tamanho_codigo = gerar_alfabeto()
+
+    # Construção do dicionário
+    dados = {
+        'id': identificador,
+        'nome': nome,
+        'alfabeto_padrao': alfabeto_padrao,
+        'alfabeto_codificado': alfabeto_codificado,
+        'tamanho_codigo': tamanho_codigo
+    }
+
+    # Persistência dos dados
+    salvar_alfabeto(dados, caminho)
+
+    # Retorno dos dados
+    return dados
+
+
+def listar_alfabetos():
+
+    alfabetos_validos = []
+    alfabetos_invalidos = []
+
+    for caminho in DIRETORIO_DADOS.glob('*.json'):
+
+        try:
+            dados = carregar_alfabeto(caminho)
+
+            # Adicionar o alfabeto a lista de válidos
+        
+        except (ValueError, TypeError, OSError) as erro:
+            print('a')
+
+
+
 if __name__ == '__main__':
     dados = obter_alfabeto()
 
@@ -93,14 +150,3 @@ if __name__ == '__main__':
     print(dados['alfabeto_padrao'])
     print(dados['alfabeto_codificado'])
     print(dados['tamanho_codigo'])
-
-
-'''with open('teste.json', 'w', encoding='utf-8') as arquivo:
-    json.dump(dados, arquivo, ensure_ascii=False, indent=4)
-
-with open('teste.json', 'r', encoding='utf-8') as arquivo:
-    dados_carregados = json.load(arquivo)
-
-print(dados_carregados)
-print(dados_carregados['alfabeto_padrao'])
-print(dados_carregados['alfabeto_codificado'])'''
