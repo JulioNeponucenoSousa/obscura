@@ -10,13 +10,9 @@ def codificar_mensagem(mensagem, dados):
     if not isinstance(mensagem, str):
         raise TypeError('A mensagem deve ser uma string.')
     
-    # Recuperação do alfabeto padrão
+    # Dados
     alfabeto_padrao = dados['alfabeto_padrao']
-
-    # Recuperação do alfabeto codificado
     alfabeto_codificado = dados['alfabeto_codificado']
-
-    # Inicialização da mensagem codificada
     mensagem_codificada = ''
 
     # Codificação da mensagem
