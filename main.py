@@ -1,163 +1,193 @@
 import json
-from armazenamento import obter_alfabeto
+from armazenamento import (
+    criar_alfabeto,
+    listar_alfabetos,
+    selecionar_alfabeto
+)
+from configuracao import (
+    obter_alfabeto_ativo,
+    definir_alfabeto_ativo
+)
+from codificador import (
+    codificar_mensagem,
+    decodificar_mensagem
+)
 
-'''alfabeto_padrao     = [
-    'a', 'b', 'c', 'd', 'e',
-    'f', 'g', 'h', 'i', ' '
-]
 
-alfabeto_codificado = [
-    'x12', 'k34', 'p56', 'm78', 'z90', 
-    'r23', 't45', 'n67', 'j89', 'z20'
-]   '''
+def inicializar_alfabeto_ativo():
 
-'''A relação entre as duas listas ocorre pelo índice, portanto: 
-print(alfabeto_padrao[2])      # c
-print(alfabeto_codificado[2])  # p56'''
+    try:
+        alfabeto_ativo = obter_alfabeto_ativo()
+        # Retorna: 
+        #    {
+        #    'caminho': caminho,
+        #    'dados': dados
+        #    }
 
-try:
-    dados = obter_alfabeto()
+        # Verificação da ausência de alfabeto ativo
+        if alfabeto_ativo is None:
+            print('Nenhum alfabeto ativo selecionado.')
+            return None
 
-    alfabeto_padrao     = dados['alfabeto_padrao']
-    alfabeto_codificado = dados['alfabeto_codificado']
-    tamanho_codigo      = dados['tamanho_codigo']
+        return alfabeto_ativo
 
-except json.JSONDecodeError:
-    print('Erro: o arquivo JSON está corrompido ou malformado.')
-    raise SystemExit(1)
+    except json.JSONDecodeError:
+        print('Erro: o arquivo JSON está corrompido ou malformado.')
+        return None
 
-except UnicodeDecodeError:
-    print('Erro: codificação inválida do arquivo.')
-    raise SystemExit(1)
+    except UnicodeDecodeError:
+        print('Erro: codificação inválida do arquivo.')
+        return None
 
-except OSError as erro:
-    print(f'Erro ao acessar o arquivo: {erro}')
-    raise SystemExit(1)
+    except OSError as erro:
+        print(f'Erro ao acessar o arquivo: {erro}')
+        return None
 
-except (ValueError, TypeError) as erro:
-    print(f'Erro na validação dos dados: {erro}')
-    raise SystemExit(1)
+    except (ValueError, TypeError) as erro:
+        print(f'Erro na validação dos dados: {erro}')
+        return None
+    
+def exibir_alfabetos(validos, invalidos):
+    print('\nALFABETOS VÁLIDOS')
 
-while True:
+    if not validos:
+        print('Nenhum alfabeto válido encontrado.')
 
-    # Inicialização das variáveis
-    mensagem_codificada = ''
-    mensagem_valida     = True
+    for indice, alfabeto in enumerate(validos, start=1):
+        nome = alfabeto['dados']['nome']
+        arquivo = alfabeto['caminho'].name
 
-    # Menu
-    print('1 - CODIFICAR')
-    print('2 - DESCODIFICAR')
-    print('0 - SAIR')
+        print(f'[{indice}] {nome} | {arquivo}')
 
-    escolha_usuario = input('O que deseja? ').strip()
+    print('\nALFABETOS INVÁLIDOS')
 
-    if escolha_usuario == '1':
-        mensagem_usuario = input('Dígite o que deseja codificar: ')
+    if not invalidos:
+        print('Nenhum alfabeto inválido encontrado.')
 
-        # Codificação da mensagem
-        for letra in mensagem_usuario:
-            if letra in alfabeto_padrao:
-                indice = alfabeto_padrao.index(letra)
-                # print(indice, end='')
-                codigo = alfabeto_codificado[indice]
-                mensagem_codificada += codigo
-            else:
-                print(f'Caractere desconhecido: {letra}')
-                mensagem_valida = False
-                break
-                
-        # Exibe Resultados
-        if mensagem_valida:
-            print(f'Mensagem codificada: {mensagem_codificada}')
+    for alfabeto in invalidos:
+        print(alfabeto['caminho'].name)
+        print(alfabeto['erro'])
 
-    # Decodificação
-    elif escolha_usuario == '2':
-        mensagem_usuario = input('Dígite a mensagem codificada: ')
-        mensagem_descodificada = ''
+def exibir_menu(alfabeto_ativo):
+    # Exibir o cabeçalho da aplicação
+    print('OBSCURA')
+    print('Laboratório de codificação por substituição')
 
-        if len(mensagem_usuario) % tamanho_codigo != 0:
-            print('Erro: comprimento inválido da mensagem.')
-            continue
-
-        for i in range(0, len(mensagem_usuario), tamanho_codigo):
-            codigo = mensagem_usuario[i:i + tamanho_codigo]
-            if codigo in alfabeto_codificado:
-                indice = alfabeto_codificado.index(codigo)
-                letra  = alfabeto_padrao[indice]
-                mensagem_descodificada += letra
-            else:
-                print(f'Código desconhecido: {codigo}')
-                mensagem_valida = False
-                break
-
-        # Exibe Resultados
-        if mensagem_valida:
-            print(f'Mensagem descodificada: {mensagem_descodificada}')
-
-    elif escolha_usuario == '0':
-        print('Programa encerrado.')
-        break
+    # Verificar a disponibilidade do alfabeto ativo
+    if alfabeto_ativo is None:
+        print('Nenhum alfabeto ativo.') 
+        status = ' [INDISPONÍVEL]' 
     else:
-        print('Opção inválida.')
+        nome = alfabeto_ativo['dados']['nome']
+        print(f'Alfabeto ativo: {nome}')
+        status = '' 
+    # Menu
 
-'''# Validação alfabetos
-if len(alfabeto_padrao) == len(alfabeto_codificado):
-    # Laço principal
+    print(f'1 - CODIFICAR{status}')
+    print(f'2 - DECODIFICAR{status}')
+    print( '3 - CRIAR ALFABETO')
+    print( '4 - LISTAR ALFABETOS')
+    print( '5 - SELECIONAR ALFABETO ATIVO')
+    print(f'6 - VISUALIZAR ALFABETO ATIVO{status}')
+    print( '0 - SAIR')
+
+
+def main():
+    alfabeto_ativo = inicializar_alfabeto_ativo()
+
     while True:
 
-        # Inicialização das variáveis
-        mensagem_codificada = ''
-        mensagem_valida     = True
+        exibir_menu(alfabeto_ativo)
 
-        # Menu
-        print('1 - CODIFICAR')
-        print('2 - DESCODIFICAR')
-        print('0 - SAIR')
-        
         escolha_usuario = input('O que deseja? ').strip()
 
-        if escolha_usuario == '1':
+        if alfabeto_ativo is None and escolha_usuario in ('1', '2', '6'):
+            print('Erro: nenhum alfabeto ativo selecionado.')
+            continue
+
+        # 1- Codificação
+        elif escolha_usuario   == '1':
             mensagem_usuario = input('Dígite o que deseja codificar: ')
 
-            # Codificação da mensagem
-            for letra in mensagem_usuario:
-                if letra in alfabeto_padrao:
-                    indice = alfabeto_padrao.index(letra)
-                    # print(indice, end='')
-                    codigo = alfabeto_codificado[indice]
-                    mensagem_codificada += codigo
-                else:
-                    print(f'Caractere desconhecido: {letra}')
-                    mensagem_valida = False
-                    break
-                    
-            # Exibe Resultados
-            if mensagem_valida:
+            try:    
+                mensagem_codificada = codificar_mensagem(
+                    mensagem_usuario,
+                    alfabeto_ativo['dados']
+                )
+            except (ValueError, TypeError) as erro:
+                print(f'Erro na codificação: {erro}')
+            else:
                 print(f'Mensagem codificada: {mensagem_codificada}')
 
-        # Decodificação
+        # 2 - Descodificação
         elif escolha_usuario == '2':
-                mensagem_usuario = input('Dígite a mensagem codificada: ')
-                mensagem_descodificada = ''
+            mensagem_usuario = input('Dígite a mensagem codificada: ')
+            try:    
+                mensagem_descodificada = decodificar_mensagem(
+                    mensagem_usuario,
+                    alfabeto_ativo['dados']
+                )
+            except (ValueError, TypeError) as erro:
+                print(f'Erro na descodificação: {erro}')
+            else:
+                print(f'Mensagem descodificada: {mensagem_descodificada}')
 
-                if len(mensagem_usuario) % tamanho_codigo != 0:
-                    print('Erro: comprimento inválido da mensagem.')
-                    continue
+        # 3 - Criar novo alfabeto
+        elif escolha_usuario   == '3':
+            nome = input('Digite o nome do novo alfabeto: ')
 
-                for i in range(0, len(mensagem_usuario), tamanho_codigo):
-                    codigo = mensagem_usuario[i:i + tamanho_codigo]
-                    if codigo in alfabeto_codificado:
-                        indice = alfabeto_codificado.index(codigo)
-                        letra  = alfabeto_padrao[indice]
-                        mensagem_descodificada += letra
-                    else:
-                        print(f'Código desconhecido: {codigo}')
-                        mensagem_valida = False
-                        break
+            try:
+                novo_alfabeto = criar_alfabeto(nome)
+            except (ValueError, TypeError, OSError) as erro:
+                print(f'Erro ao criar alfabeto: {erro}')
+            else:
+                nome = novo_alfabeto['nome']
+                print(f'Alfabeto {nome} criado com sucesso!')
 
-                        # Exibe Resultados
-                if mensagem_valida:
-                    print(f'Mensagem descodificada: {mensagem_descodificada}')
+        # 4- Listar Alfabetos
+        elif escolha_usuario   == '4':
+            validos, invalidos = listar_alfabetos()
+            exibir_alfabetos(validos, invalidos)
+
+        # 5 - Selecionar alfabeto ativo
+        elif escolha_usuario   == '5':
+            
+            validos, invalidos = listar_alfabetos()
+            exibir_alfabetos(validos, invalidos)
+            
+            selecionado = selecionar_alfabeto(validos)
+
+            if selecionado is None:
+                continue
+            
+            try:
+                definir_alfabeto_ativo(selecionado['caminho'])
+
+            except (ValueError, TypeError, OSError) as erro:
+                print(f'Erro ao definir alfabeto ativo: {erro}')
+
+            else:
+                alfabeto_ativo = selecionado
+                nome = selecionado['dados']['nome']
+                print(f'Alfabeto {nome} selecionado!')
+
+        # 6 - Visualizar alfabeto ativo
+        elif escolha_usuario   == '6':
+            dados = alfabeto_ativo['dados']
+
+            nome = dados['nome']
+            alfabeto_padrao = dados['alfabeto_padrao']
+            alfabeto_codificado = dados['alfabeto_codificado']
+            tamanho_codigo = dados['tamanho_codigo']
+
+            print('\n========== ALFABETO ATIVO ==========')
+            print(f'Nome: {nome}')
+            print(f'Caracteres suportados {len(alfabeto_padrao)}')
+            print(f'Tamanho dos códigos: {tamanho_codigo}')
+            
+            for letra, codigo in zip(alfabeto_padrao, alfabeto_codificado):
+                print(f'{letra!r:15}{codigo}')
+
 
         elif escolha_usuario == '0':
             print('Programa encerrado.')
@@ -165,6 +195,5 @@ if len(alfabeto_padrao) == len(alfabeto_codificado):
         else:
             print('Opção inválida.')
 
-else:
-    print('Erro: comprimento inválido')
-'''
+if __name__ == '__main__':
+    main()
