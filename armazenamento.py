@@ -119,10 +119,7 @@ def criar_alfabeto(nome):
         'tamanho_codigo': tamanho_codigo
     }
 
-    # Persistência dos dados
     salvar_alfabeto(dados, caminho)
-
-    # Retorno dos dados
     return dados
 
 
@@ -141,15 +138,12 @@ def listar_alfabetos():
                 'dados'  : dados
             })
 
-            # Adicionar o alfabeto a lista de válidos
-        
+        # Adicionar o alfabeto a lista de válidos
         except (ValueError, TypeError, OSError) as erro:
-
             alfabetos_invalidos.append({
                 'caminho': caminho,
                 'erro': str(erro)
             })
-
 
     return alfabetos_validos, alfabetos_invalidos
 
@@ -197,6 +191,8 @@ def selecionar_alfabeto(validos):
         }
 
 
+
+
 if __name__ == '__main__':
     validos, invalidos = listar_alfabetos()
 
@@ -217,8 +213,3 @@ if __name__ == '__main__':
 
     dados_selecionados = selecionar_alfabeto(validos)
     
-
-
-        
-
-
