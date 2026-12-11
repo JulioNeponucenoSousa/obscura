@@ -234,6 +234,35 @@ def excluir_alfabeto(caminho):
     # Exclusão do arquivo
     caminho.unlink()
 
+def duplicar_alfabeto(caminho, novo_nome):
+
+    # Validação do tipo do novo nome
+    if not isinstance(novo_nome, str):
+        raise TypeError('O novo nome precisa ser String.')
+    
+    # Normalização do nome
+    novo_nome = novo_nome.strip()
+
+    # Validação do conteaudo do novo nome
+    if not novo_nome:
+        raise ValueError('O novo nome não pode ser vazio.')
+
+    caminho = validar_caminho_alfabeto(caminho)
+    dados = carregar_alfabeto(caminho)
+
+    # Geração de um novo UUID
+    novo_uid = uuid.uuid4().hex
+
+    novo_caminho = DIRETORIO_DADOS / f'{novo_uid}.json'
+
+    # Atualização do identificador
+    dados['id']   = novo_uid
+    dados['nome'] = novo_nome
+
+    salvar_alfabeto(dados, novo_caminho)
+
+    return dados
+
 if __name__ == '__main__':
     validos, invalidos = listar_alfabetos()
 
