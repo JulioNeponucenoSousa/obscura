@@ -1,14 +1,24 @@
 import json
-from armazenamento import (
+from obscura.armazenamento import (
     criar_alfabeto,
     listar_alfabetos,
-    selecionar_alfabeto
+    selecionar_alfabeto,
+    renomear_alfabeto,
+    duplicar_alfabeto,
+    excluir_alfabeto,
+    exportar_alfabeto,
+    importar_alfabeto
 )
-from configuracao import (
+from obscura.configuracao import (
+    obter_alfabeto_ativo,
+    definir_alfabeto_ativo,
+    desativar_alfabeto
+)
+from obscura.configuracao import (
     obter_alfabeto_ativo,
     definir_alfabeto_ativo
 )
-from codificador import (
+from obscura.codificador import (
     codificar_mensagem,
     decodificar_mensagem
 )
@@ -85,12 +95,106 @@ def exibir_menu(alfabeto_ativo):
 
     print(f'1 - CODIFICAR{status}')
     print(f'2 - DECODIFICAR{status}')
-    print( '3 - CRIAR ALFABETO')
+    print( '3 - GERENCIAR ALFABETOS')
     print( '4 - LISTAR ALFABETOS')
     print( '5 - SELECIONAR ALFABETO ATIVO')
     print(f'6 - VISUALIZAR ALFABETO ATIVO{status}')
     print( '0 - SAIR')
 
+
+def solicitar_alfabeto():
+
+    validos, invalidos = listar_alfabetos()
+    exibir_alfabetos(validos, invalidos)
+    return selecionar_alfabeto(validos)
+
+
+def menu_gerenciamento_alfabetos(alfabeto_ativo):
+
+    while True:
+        print('\n GERENCIAMENTO DE ALFABETOS ')
+        print('1 - Criar alfabeto')
+        print('2 - Listar alfabetos')
+        print('3 - Renomear alfabeto')
+        print('4 - Duplicar alfabeto')
+        print('5 - Excluir alfabeto')
+        print('6 - Exportar alfabeto')
+        print('7 - Importar alfabeto')
+        print('0 - Voltar')
+
+        escolha = input('O que deseja? ').strip()
+
+        # 1 - Criar alfabeto
+        if escolha == '1':
+            nome = input('Digite o nome do novo alfabeto: ')
+
+            try:
+                novo_alfabeto = criar_alfabeto(nome)
+
+            except (ValueError, TypeError, OSError) as erro:
+                print(f'Erro ao criar alfabeto: {erro}')
+
+            else:
+                print(f"Alfabeto {novo_alfabeto['nome']} criado com sucesso!")
+
+        # 2 - Listar alfabetos
+        elif escolha == '2':
+            validos, invalidos = listar_alfabetos()
+            exibir_alfabetos(validos, invalidos)
+
+        # 3 - Renomear alfabeto
+        elif escolha == '3':
+            selecionado = solicitar_alfabeto()
+
+            if selecionado is None:
+                continue
+
+            novo_nome = input('Dígite o novo nome: ')
+
+            try:   
+                novo_alfabeto = renomear_alfabeto(
+                    selecionado['caminho'],
+                    novo_nome
+                )
+
+            except (ValueError, TypeError, OSError) as erro:
+                print(f'Erro ao renomear alfabeto {erro}')
+
+            else:
+                # Atualização do alfabeto ativo em memoria
+                if (
+                    alfabeto_ativo is not None
+                    and alfabeto_ativo['caminho'].resolve()
+                    == selecionado['caminho'].resolve()
+                ):
+                    alfabeto_ativo['dados'] = novo_alfabeto
+
+                print(f"Alfabeto '{novo_alfabeto['nome']}' renomeado com sucesso!")
+
+        # 4 - Duplicar alfabeto
+        elif escolha == '4':
+            novo_nome = input('Dígite o novo nome do alfabeto duplicado: ')
+            duplicar_alfabeto(novo_nome)
+
+        # 5 - Excluir alfabeto
+        elif escolha == '5':
+            excluir_alfabeto()
+
+        # 6 - Exportar alfabeto
+        elif escolha == '6':
+            exportar_alfabeto()
+
+        # 7 - Importar alfabeto
+        elif escolha == '7':
+            importar_alfabeto()
+            
+        # 0 - Retornar ao menu principal
+        elif escolha == '0':
+            return alfabeto_ativo
+        # Tratamento de opção inválida
+        else:
+            print('Valor inválido.')
+            
 
 def main():
     alfabeto_ativo = inicializar_alfabeto_ativo()
@@ -151,7 +255,8 @@ def main():
 
         # 5 - Selecionar alfabeto ativo
         elif escolha_usuario   == '5':
-            
+            # alfabeto_ativo = menu_gerenciamento_alfabetos(alfabeto_ativo)
+
             validos, invalidos = listar_alfabetos()
             exibir_alfabetos(validos, invalidos)
             
@@ -194,6 +299,8 @@ def main():
             break
         else:
             print('Opção inválida.')
+
+
 
 if __name__ == '__main__':
     main()
