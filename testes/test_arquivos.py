@@ -1,27 +1,33 @@
-import json 
-import pytest
+import json
+import estudo_pytest
 from arquivos import atualizar_json
+
 
 def test_atualizar_json_com_sucesso(tmp_path):
 
     # ARRANGE — Preparação
-
     caminho = tmp_path / 'alfabeto.json'
 
     dados_originais = {
         'nome': 'Alfabeto original'
     }
 
-    # Criar o arquivo JSON original
+    with open(caminho, 'w', encoding='utf-8') as arquivo:
+        json.dump(dados_originais, arquivo, ensure_ascii=False, indent=4)
 
-    # Definir os novos dados
+    novos_dados = {
+        'nome': 'Alfabeto atualizado'
+    }
 
     # ACT — Execução
-
-    # Executar atualizar_json()
+    atualizar_json(novos_dados, caminho)
 
     # ASSERT — Verificação
+    with open(caminho, 'r', encoding='utf-8') as arquivo:
+        dados_atualizados = json.load(arquivo)
 
-    # Ler o arquivo atualizado
+    assert dados_atualizados == novos_dados
 
-    # Comparar o resultado com os novos dados
+    # Verificação de arquivos temporários residuais
+    assert list(tmp_path.glob('*.tmp')) == []
+
