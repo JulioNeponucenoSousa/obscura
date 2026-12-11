@@ -1,8 +1,9 @@
 import json
 import uuid
 from pathlib import Path
-from gerador import gerar_alfabeto
-from validar import validar_alfabeto
+from obscura.gerador import gerar_alfabeto
+from obscura.validar import validar_alfabeto
+from arquivos import atualizar_json
 
 # Transformei de uma lista para tupla, o conteudo nao precisa ser alterado
 CHAVES_OBRIGATORIAS = (
@@ -147,6 +148,13 @@ def listar_alfabetos():
 
     return alfabetos_validos, alfabetos_invalidos
 
+def validar_caminho_alfabeto(caminho):
+    caminho = Path(caminho).resolve()
+
+    if caminho.parent != DIRETORIO_DADOS.resolve():
+        raise ValueError('O alfabeto deve estar no diretório de dados.')
+
+    return caminho
 
 # Seleção de alfabetos
 # Encapsulamento da lógica de seleção para reduzir as
@@ -190,8 +198,41 @@ def selecionar_alfabeto(validos):
             'dados': dados_selecionados
         }
 
+def renomear_alfabeto(caminho, novo_nome):
 
+    if not isinstance(novo_nome, str):
+        raise TypeError('O novo nome deve ser uma String.')
+    
+    if not novo_nome.strip():
+        raise ValueError('O novo nome não pode ser vazio.')
 
+    novo_nome = novo_nome.strip()
+    caminho = validar_caminho_alfabeto(caminho)
+
+    dados = carregar_alfabeto(caminho)
+
+    # Atualização do nome no dicionário
+    dados['nome'] = novo_nome
+
+    validar_dados(dados)
+    atualizar_json(dados, caminho)
+
+    return dados
+
+def excluir_alfabeto(caminho):
+
+    caminho = validar_caminho_alfabeto(caminho)
+
+    if not caminho.exists():
+        raise FileNotFoundError('O alfabeto não existe.')
+    
+    if not caminho.is_file():
+        raise ValueError('O caminho não corresponde a um arquivo.')
+    
+    if caminho.suffix != '.json':
+        raise ValueError('O arquivo deve possuir a extensão .json.')
+    # Exclusão do arquivo
+    caminho.unlink()
 
 if __name__ == '__main__':
     validos, invalidos = listar_alfabetos()
