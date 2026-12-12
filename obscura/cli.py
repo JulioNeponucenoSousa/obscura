@@ -102,7 +102,20 @@ def solicitar_alfabeto():
 
     validos, invalidos = listar_alfabetos()
     exibir_alfabetos(validos, invalidos)
-    return selecionar_alfabeto(validos)
+
+    # Verificação da disponibilidade
+
+    # Solicitação e conversão da entrada do usuário
+
+    # Tratamento de entradas não numéricas
+
+    # Seleção do alfabeto
+
+    # Tratamento das exceções de seleção e carregamento
+
+    # Exibição da mensagem de sucesso
+
+    # Retorno do alfabeto selecionado
 
 
 def menu_gerenciamento_alfabetos(alfabeto_ativo):
