@@ -1,8 +1,9 @@
 import json
 import uuid
 from pathlib import Path
-from gerador import gerar_alfabeto
-from validar import validar_alfabeto
+from obscura.gerador import gerar_alfabeto
+from obscura.validar import validar_alfabeto
+from obscura.arquivos import atualizar_json
 
 # Transformei de uma lista para tupla, o conteudo nao precisa ser alterado
 CHAVES_OBRIGATORIAS = (
@@ -147,6 +148,13 @@ def listar_alfabetos():
 
     return alfabetos_validos, alfabetos_invalidos
 
+def validar_caminho_alfabeto(caminho):
+    caminho = Path(caminho).resolve()
+
+    if caminho.parent != DIRETORIO_DADOS.resolve():
+        raise ValueError('O alfabeto deve estar no diretório de dados.')
+
+    return caminho
 
 # Seleção de alfabetos
 # Encapsulamento da lógica de seleção para reduzir as
@@ -190,7 +198,120 @@ def selecionar_alfabeto(validos):
             'dados': dados_selecionados
         }
 
+def renomear_alfabeto(caminho, novo_nome):
 
+    if not isinstance(novo_nome, str):
+        raise TypeError('O novo nome deve ser uma String.')
+    
+    if not novo_nome.strip():
+        raise ValueError('O novo nome não pode ser vazio.')
+
+    novo_nome = novo_nome.strip()
+    caminho = validar_caminho_alfabeto(caminho)
+
+    dados = carregar_alfabeto(caminho)
+
+    # Atualização do nome no dicionário
+    dados['nome'] = novo_nome
+
+    validar_dados(dados)
+    atualizar_json(dados, caminho)
+
+    return dados
+
+def excluir_alfabeto(caminho):
+
+    caminho = validar_caminho_alfabeto(caminho)
+
+    if not caminho.exists():
+        raise FileNotFoundError('O alfabeto não existe.')
+    
+    if not caminho.is_file():
+        raise ValueError('O caminho não corresponde a um arquivo.')
+    
+    if caminho.suffix != '.json':
+        raise ValueError('O arquivo deve possuir a extensão .json.')
+    # Exclusão do arquivo
+    caminho.unlink()
+
+def duplicar_alfabeto(caminho, novo_nome):
+
+    # Validação do tipo do novo nome
+    if not isinstance(novo_nome, str):
+        raise TypeError('O novo nome precisa ser uma string.')
+
+    # Normalização do nome
+    novo_nome = novo_nome.strip()
+
+    # Validação do conteúdo do novo nome
+    if not novo_nome:
+        raise ValueError('O novo nome não pode ser vazio.')
+
+    # Validação do caminho original
+    caminho = validar_caminho_alfabeto(caminho)
+
+    # Carregamento dos dados originais
+    dados = carregar_alfabeto(caminho)
+
+    # Geração de um novo UUID
+    novo_uid = uuid.uuid4().hex
+
+    # Definição do novo caminho
+    novo_caminho = DIRETORIO_DADOS / f'{novo_uid}.json'
+
+    # Atualização da identidade da cópia
+    dados['id']   = novo_uid
+    dados['nome'] = novo_nome
+
+    # Persistência da cópia
+    salvar_alfabeto(dados, novo_caminho)
+
+    return dados
+
+# ---------------------------------------------------------------------------
+# EXPORTACAO
+
+def exportar_alfabeto(caminho, destino):
+
+    # Validação do caminho original
+    caminho = validar_caminho_alfabeto(caminho)
+    dados = carregar_alfabeto(caminho)
+    destino = Path(destino).expanduser().resolve()
+
+    if destino.suffix != '.json':
+        raise ValueError('O arquivo deve possuir a extensão .json.')
+
+    if destino.exists():
+        raise FileExistsError('O arquivo de destino já existe.')
+
+    salvar_alfabeto(dados, destino)
+
+    return destino
+
+def importar_alfabeto(origem):
+
+    origem = Path(origem).expanduser().resolve()
+
+    if not origem.exists():
+        raise FileNotFoundError('O arquivo de origem não existe.')
+
+    if not origem.is_file():
+        raise ValueError('O caminho não corresponde a um arquivo.')
+
+    if origem.suffix != '.json':
+        raise ValueError('O arquivo deve possuir a extensão .json.')
+
+    dados = carregar_alfabeto(origem)
+
+    novo_uid = uuid.uuid4().hex
+    dados['id'] = novo_uid
+
+    caminho = DIRETORIO_DADOS / f'{novo_uid}.json'
+
+    salvar_alfabeto(dados, caminho)
+
+    return dados
+    
 
 
 if __name__ == '__main__':

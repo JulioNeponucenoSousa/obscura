@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
-from armazenamento import DIRETORIO_DADOS, carregar_alfabeto
+from obscura.armazenamento import DIRETORIO_DADOS, carregar_alfabeto, validar_caminho_alfabeto
+from obscura.arquivos import atualizar_json
 
 DIRETORIO_CONFIG = Path(__file__).resolve().parent / 'config'
 CAMINHO_CONFIG = DIRETORIO_CONFIG / 'config.json'
@@ -54,17 +55,21 @@ def validar_configuracao(dados):
 # validação, garante a existência do diretório e salva
 def salvar_configuracao(dados):
 
-    # Validação dos dados recebidos
     validar_configuracao(dados)
-
     # Garantir a existência do diretório de configuração
     CAMINHO_CONFIG.parent.mkdir(parents=True, exist_ok=True)
 
-    # Persistência dos dados em JSON
-    with open(CAMINHO_CONFIG, 'w', encoding='utf-8') as arquivo:
-        # dados = json.dump(dados, arquivo)
-        json.dump(dados, arquivo, ensure_ascii=False, indent=4)
+    if CAMINHO_CONFIG.exists():
+        atualizar_json(dados, CAMINHO_CONFIG)
+    else:
+        with open(CAMINHO_CONFIG, 'x', encoding='utf-8') as arquivo:
+            json.dump(dados, arquivo, ensure_ascii=False, indent=4)
 
+    # Persistência dos dados em JSON
+    '''with open(CAMINHO_CONFIG, 'w', encoding='utf-8') as arquivo:
+        # dados = json.dump(dados, arquivo)
+        json.dump(dados, arquivo, ensure_ascii=False, indent=4)'''
+    
 
 def carregar_configuracao():
 
@@ -133,15 +138,13 @@ def obter_alfabeto_ativo():
         'dados': dados
     }
 
-def validar_caminho_alfabeto(caminho):
-    caminho = Path(caminho).resolve()
+def desativar_alfabeto():
+    dados = {
+        'alfabeto_ativo': None
 
-    if caminho.parent != DIRETORIO_DADOS.resolve():
-        raise ValueError('O alfabeto deve estar no diretório de dados.')
+    }
+    salvar_configuracao()
 
-    return caminho
-
-    
 if __name__ == '__main__':
     alfabeto = obter_alfabeto_ativo()
 
