@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from obscura.armazenamento import DIRETORIO_DADOS, carregar_alfabeto, validar_caminho_alfabeto
-from arquivos import atualizar_json
+from obscura.arquivos import atualizar_json
 
 DIRETORIO_CONFIG = Path(__file__).resolve().parent / 'config'
 CAMINHO_CONFIG = DIRETORIO_CONFIG / 'config.json'

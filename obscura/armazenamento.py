@@ -3,7 +3,7 @@ import uuid
 from pathlib import Path
 from obscura.gerador import gerar_alfabeto
 from obscura.validar import validar_alfabeto
-from arquivos import atualizar_json
+from obscura.arquivos import atualizar_json
 
 # Transformei de uma lista para tupla, o conteudo nao precisa ser alterado
 CHAVES_OBRIGATORIAS = (
@@ -238,30 +238,81 @@ def duplicar_alfabeto(caminho, novo_nome):
 
     # Validação do tipo do novo nome
     if not isinstance(novo_nome, str):
-        raise TypeError('O novo nome precisa ser String.')
-    
+        raise TypeError('O novo nome precisa ser uma string.')
+
     # Normalização do nome
     novo_nome = novo_nome.strip()
 
-    # Validação do conteaudo do novo nome
+    # Validação do conteúdo do novo nome
     if not novo_nome:
         raise ValueError('O novo nome não pode ser vazio.')
 
+    # Validação do caminho original
     caminho = validar_caminho_alfabeto(caminho)
+
+    # Carregamento dos dados originais
     dados = carregar_alfabeto(caminho)
 
     # Geração de um novo UUID
     novo_uid = uuid.uuid4().hex
 
+    # Definição do novo caminho
     novo_caminho = DIRETORIO_DADOS / f'{novo_uid}.json'
 
-    # Atualização do identificador
+    # Atualização da identidade da cópia
     dados['id']   = novo_uid
     dados['nome'] = novo_nome
 
+    # Persistência da cópia
     salvar_alfabeto(dados, novo_caminho)
 
     return dados
+
+# ---------------------------------------------------------------------------
+# EXPORTACAO
+
+def exportar_alfabeto(caminho, destino):
+
+    # Validação do caminho original
+    caminho = validar_caminho_alfabeto(caminho)
+    dados = carregar_alfabeto(caminho)
+    destino = Path(destino).expanduser().resolve()
+
+    if destino.suffix != '.json':
+        raise ValueError('O arquivo deve possuir a extensão .json.')
+
+    if destino.exists():
+        raise FileExistsError('O arquivo de destino já existe.')
+
+    salvar_alfabeto(dados, destino)
+
+    return destino
+
+def importar_alfabeto(origem):
+
+    origem = Path(origem).expanduser().resolve()
+
+    if not origem.exists():
+        raise FileNotFoundError('O arquivo de origem não existe.')
+
+    if not origem.is_file():
+        raise ValueError('O caminho não corresponde a um arquivo.')
+
+    if origem.suffix != '.json':
+        raise ValueError('O arquivo deve possuir a extensão .json.')
+
+    dados = carregar_alfabeto(origem)
+
+    novo_uid = uuid.uuid4().hex
+    dados['id'] = novo_uid
+
+    caminho = DIRETORIO_DADOS / f'{novo_uid}.json'
+
+    salvar_alfabeto(dados, caminho)
+
+    return dados
+    
+
 
 if __name__ == '__main__':
     validos, invalidos = listar_alfabetos()

@@ -1,6 +1,6 @@
 import string
 import random
-from validar import validar_alfabeto
+from obscura.validar import validar_alfabeto
 
 CARACTERES_ADICIONAIS = ' áàâãéêíóôõúüçÁÀÂÃÉÊÍÓÔÕÚÜÇ'
 TAMANHO_CODIGO = 3

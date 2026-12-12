@@ -14,10 +14,6 @@ from obscura.configuracao import (
     definir_alfabeto_ativo,
     desativar_alfabeto
 )
-from obscura.configuracao import (
-    obter_alfabeto_ativo,
-    definir_alfabeto_ativo
-)
 from obscura.codificador import (
     codificar_mensagem,
     decodificar_mensagem
@@ -173,20 +169,94 @@ def menu_gerenciamento_alfabetos(alfabeto_ativo):
 
         # 4 - Duplicar alfabeto
         elif escolha == '4':
-            novo_nome = input('Dígite o novo nome do alfabeto duplicado: ')
-            duplicar_alfabeto(novo_nome)
+            selecionado = solicitar_alfabeto()
 
-        # 5 - Excluir alfabeto
+            if selecionado is None:
+                continue
+
+            novo_nome = input('Digite o nome da cópia: ')
+
+            try:
+                novo_alfabeto = duplicar_alfabeto(
+                    selecionado['caminho'],
+                    novo_nome
+                )
+            except (ValueError, TypeError, OSError) as erro:
+                print(f'Erro ao duplicar alfabeto: {erro}')
+
+            else:
+                print(f"Alfabeto '{novo_alfabeto['nome']}' criado por duplicação!")
+
+
+        # 5 - EXCLUIR ALFABETO
         elif escolha == '5':
-            excluir_alfabeto()
+            selecionado = solicitar_alfabeto()
+
+            if selecionado is None:
+                continue
+
+            nome    = selecionado['dados']['nome']
+            caminho = selecionado['caminho']
+
+            confirmacao = input(f"Deseja excluir permanentemente '{nome}'? [S/N]: ").strip().upper()
+
+            if confirmacao != 'S':
+                print('Exclusão cancelada.')
+                continue
+
+            try:
+                if (
+                    alfabeto_ativo is not None
+                    and alfabeto_ativo['caminho'].resolve()
+                    == caminho.resolve()
+                ): 
+                    desativar_alfabeto()
+                    alfabeto_ativo = None
+
+                excluir_alfabeto()
+
+            except (ValueError, TypeError, OSError) as erro:
+                print(f'Erro ao excluir alfabeto: {erro}')
+
+            else:
+                print(f"Alfabeto '{nome}' excluido com sucesso!")
+
 
         # 6 - Exportar alfabeto
         elif escolha == '6':
-            exportar_alfabeto()
+
+            selecionado = solicitar_alfabeto()
+
+            if selecionado is None:
+                continue
+
+            destino = input('Digite o caminho de destino do arquivo JSON: ').strip()
+
+            try:
+                caminho_exportado = exportar_alfabeto(
+                    selecionado['caminho'],
+                    destino
+                )
+
+            except (ValueError, TypeError, OSError) as erro:
+                print(f'Erro ao exportar alfabeto: {erro}')
+
+            else:
+                print('Alfabeto exportado com sucesso!')
+                print(f'Destino: {caminho_exportado}')
 
         # 7 - Importar alfabeto
         elif escolha == '7':
-            importar_alfabeto()
+            origem = input('Digite o caminho do arquivo JSON: ').strip()
+
+            try:
+                novo_alfabeto = importar_alfabeto(origem)
+
+            except (ValueError, TypeError, OSError) as erro:
+                print(f'Erro ao importar alfabeto: {erro}')
+
+            else:
+                print(f"Alfabeto '{novo_alfabeto['nome']}' importado com sucesso!")
             
         # 0 - Retornar ao menu principal
         elif escolha == '0':
@@ -238,16 +308,8 @@ def main():
 
         # 3 - Criar novo alfabeto
         elif escolha_usuario   == '3':
-            nome = input('Digite o nome do novo alfabeto: ')
-
-            try:
-                novo_alfabeto = criar_alfabeto(nome)
-            except (ValueError, TypeError, OSError) as erro:
-                print(f'Erro ao criar alfabeto: {erro}')
-            else:
-                nome = novo_alfabeto['nome']
-                print(f'Alfabeto {nome} criado com sucesso!')
-
+            alfabeto_ativo = menu_gerenciamento_alfabetos(alfabeto_ativo)
+            
         # 4- Listar Alfabetos
         elif escolha_usuario   == '4':
             validos, invalidos = listar_alfabetos()
