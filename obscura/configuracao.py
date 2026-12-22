@@ -143,8 +143,9 @@ def desativar_alfabeto():
         'alfabeto_ativo': None
 
     }
-    salvar_configuracao()
+    salvar_configuracao(dados   )
 
+'''
 if __name__ == '__main__':
     alfabeto = obter_alfabeto_ativo()
 
@@ -153,4 +154,4 @@ if __name__ == '__main__':
     else:
         print(f"Alfabeto ativo: {alfabeto['dados']['nome']}")
         print(f"Arquivo: {alfabeto['caminho'].name}")
-
+'''

@@ -87,8 +87,8 @@ def exibir_menu(alfabeto_ativo):
         nome = alfabeto_ativo['dados']['nome']
         print(f'Alfabeto ativo: {nome}')
         status = '' 
+        
     # Menu
-
     print(f'1 - CODIFICAR{status}')
     print(f'2 - DECODIFICAR{status}')
     print( '3 - GERENCIAR ALFABETOS')
@@ -97,12 +97,34 @@ def exibir_menu(alfabeto_ativo):
     print(f'6 - VISUALIZAR ALFABETO ATIVO{status}')
     print( '0 - SAIR')
 
-
+# Responsável por interagir com o usuário
 def solicitar_alfabeto():
 
     validos, invalidos = listar_alfabetos()
     exibir_alfabetos(validos, invalidos)
-    return selecionar_alfabeto(validos)
+
+    if not validos:
+        return None
+    
+    try:
+        escolha = int(input('\nSelecione um alfabeto: '))
+
+    except ValueError:
+        print('Entrada inválida. Digite um número inteiro.')
+        return None
+
+    try:
+        selecionado = selecionar_alfabeto(validos, escolha)
+
+    except (ValueError, TypeError, OSError) as erro:
+        print(f'Erro ao selecionar o alfabeto: {erro}')
+        return None
+
+    nome = selecionado['dados']['nome']
+    print(f"Alfabeto '{nome}' selecionado com sucesso!")
+
+    return selecionado
+
 
 
 def menu_gerenciamento_alfabetos(alfabeto_ativo):
@@ -204,22 +226,36 @@ def menu_gerenciamento_alfabetos(alfabeto_ativo):
                 print('Exclusão cancelada.')
                 continue
 
+            desativado = False
+
             try:
                 if (
                     alfabeto_ativo is not None
                     and alfabeto_ativo['caminho'].resolve()
                     == caminho.resolve()
-                ): 
+                ):
                     desativar_alfabeto()
                     alfabeto_ativo = None
+                    desativado = True
 
                 excluir_alfabeto(caminho)
 
             except (ValueError, TypeError, OSError) as erro:
                 print(f'Erro ao excluir alfabeto: {erro}')
 
+                if desativado:
+                    try:
+                        definir_alfabeto_ativo(caminho)
+
+                    except (ValueError, TypeError, OSError) as erro_restauracao:
+                        print(f'Erro ao restaurar alfabeto: {erro_restauracao}')
+
+                    else:
+                        alfabeto_ativo = selecionado
+                        print('Alfabeto ativo restaurado com sucesso.')
+
             else:
-                print(f"Alfabeto '{nome}' excluido com sucesso!")
+                print(f"Alfabeto '{nome}' excluído com sucesso!")
 
 
         # 6 - Exportar alfabeto

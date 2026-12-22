@@ -159,45 +159,35 @@ def validar_caminho_alfabeto(caminho):
 # Seleção de alfabetos
 # Encapsulamento da lógica de seleção para reduzir as
 # indentações e melhorar a legibilidade do código
-def selecionar_alfabeto(validos):
+def selecionar_alfabeto(validos, escolha):
     # Verificação da disponibilidade
     if not validos:
-        print('Nenhum alfabeto válido disponivel.')
         return None
     
-    # Validação da entrada
-    try:
-        escolha = int(input('\nSelecione um alfabeto: '))
-
-    except ValueError:
-        print('Erro: Entrada inválida. Por favor, digite apenas números inteiros.')
-        return None
+    # Validação do tipo da escolha
+    if type(escolha) is not int:
+        raise TypeError('A escolha deve ser um número inteiro.')
 
     # Validação do intervalo
     if not (1 <= escolha <= len(validos)):
-        print('Escolha inválida.')
-        return None
+        raise ValueError('Escolha fora do intervalo permitido.')
 
     # Recuperação do alfabeto selecionado
     indice = escolha - 1
     alfabeto_selecionado = validos[indice]
-    caminho = alfabeto_selecionado['caminho']
 
-    try:
-        dados_selecionados = carregar_alfabeto(caminho)
-        
-    except (ValueError, TypeError, OSError) as erro:
-        print(f'Erro ao carregar o alfabeto: {erro}')
-        return None
+    # Recuperação e validação do caminho
+    caminho = validar_caminho_alfabeto(
+        alfabeto_selecionado['caminho']
+    )
 
-    else:
-        print(dados_selecionados['nome'])
-        print('Alfabeto selecionado com sucesso.')
-        return {
-            'caminho': caminho,
-            'dados': dados_selecionados
-        }
+    dados_selecionados = carregar_alfabeto(caminho)
 
+    return {
+        'caminho': caminho,
+        'dados': dados_selecionados
+    }
+    
 def renomear_alfabeto(caminho, novo_nome):
 
     if not isinstance(novo_nome, str):
@@ -312,25 +302,4 @@ def importar_alfabeto(origem):
 
     return dados
     
-
-
-if __name__ == '__main__':
-    validos, invalidos = listar_alfabetos()
-
-
-    print('\nALFABETOS VÁLIDOS')
-
-    for indice, alfabeto in enumerate(validos, start=1):
-        nome = alfabeto['dados']['nome']
-        arquivo = alfabeto['caminho'].name
-
-        print(f'[{indice}] {nome} | {arquivo}')
-
-    print('\nALFABETOS INVÁLIDOS')
-
-    for alfabeto in invalidos:
-        print(alfabeto['caminho'].name)
-        print(alfabeto['erro'])
-
-    dados_selecionados = selecionar_alfabeto(validos)
     
