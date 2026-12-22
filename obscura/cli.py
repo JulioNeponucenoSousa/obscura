@@ -226,22 +226,36 @@ def menu_gerenciamento_alfabetos(alfabeto_ativo):
                 print('Exclusão cancelada.')
                 continue
 
+            desativado = False
+
             try:
                 if (
                     alfabeto_ativo is not None
                     and alfabeto_ativo['caminho'].resolve()
                     == caminho.resolve()
-                ): 
+                ):
                     desativar_alfabeto()
                     alfabeto_ativo = None
+                    desativado = True
 
                 excluir_alfabeto(caminho)
 
             except (ValueError, TypeError, OSError) as erro:
                 print(f'Erro ao excluir alfabeto: {erro}')
 
-            else:
-                print(f"Alfabeto '{nome}' excluido com sucesso!")
+                if desativado:
+                    try:
+                        definir_alfabeto_ativo(caminho)
+
+                    except (ValueError, TypeError, OSError) as erro_restauracao:
+                        print(f'Erro ao restaurar alfabeto: {erro_restauracao}')
+
+                    else:
+                        alfabeto_ativo = selecionado
+                        print('Alfabeto ativo restaurado com sucesso.')
+                        
+                else:
+                    print(f"Alfabeto '{nome}' excluído com sucesso!")
 
 
         # 6 - Exportar alfabeto
