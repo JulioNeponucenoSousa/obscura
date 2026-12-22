@@ -302,25 +302,4 @@ def importar_alfabeto(origem):
 
     return dados
     
-
-
-if __name__ == '__main__':
-    validos, invalidos = listar_alfabetos()
-
-
-    print('\nALFABETOS VÁLIDOS')
-
-    for indice, alfabeto in enumerate(validos, start=1):
-        nome = alfabeto['dados']['nome']
-        arquivo = alfabeto['caminho'].name
-
-        print(f'[{indice}] {nome} | {arquivo}')
-
-    print('\nALFABETOS INVÁLIDOS')
-
-    for alfabeto in invalidos:
-        print(alfabeto['caminho'].name)
-        print(alfabeto['erro'])
-
-    dados_selecionados = selecionar_alfabeto(validos)
     

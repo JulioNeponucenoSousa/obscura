@@ -3,8 +3,8 @@
 __pycache__/
 *.pyc
 
-/dados/
-/config/
+obscura/dados/
+obscura/config/
 
 
 .pytest_cache/
