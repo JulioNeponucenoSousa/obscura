@@ -87,8 +87,8 @@ def exibir_menu(alfabeto_ativo):
         nome = alfabeto_ativo['dados']['nome']
         print(f'Alfabeto ativo: {nome}')
         status = '' 
+        
     # Menu
-
     print(f'1 - CODIFICAR{status}')
     print(f'2 - DECODIFICAR{status}')
     print( '3 - GERENCIAR ALFABETOS')
@@ -97,25 +97,34 @@ def exibir_menu(alfabeto_ativo):
     print(f'6 - VISUALIZAR ALFABETO ATIVO{status}')
     print( '0 - SAIR')
 
-
+# Responsável por interagir com o usuário
 def solicitar_alfabeto():
 
     validos, invalidos = listar_alfabetos()
     exibir_alfabetos(validos, invalidos)
 
-    # Verificação da disponibilidade
+    if not validos:
+        return None
+    
+    try:
+        escolha = int(input('\nSelecione um alfabeto: '))
 
-    # Solicitação e conversão da entrada do usuário
+    except ValueError:
+        print('Entrada inválida. Digite um número inteiro.')
+        return None
 
-    # Tratamento de entradas não numéricas
+    try:
+        selecionado = selecionar_alfabeto(validos, escolha)
 
-    # Seleção do alfabeto
+    except (ValueError, TypeError, OSError) as erro:
+        print(f'Erro ao selecionar o alfabeto: {erro}')
+        return None
 
-    # Tratamento das exceções de seleção e carregamento
+    nome = selecionado['dados']['nome']
+    print(f"Alfabeto '{nome}' selecionado com sucesso!")
 
-    # Exibição da mensagem de sucesso
+    return selecionado
 
-    # Retorno do alfabeto selecionado
 
 
 def menu_gerenciamento_alfabetos(alfabeto_ativo):
