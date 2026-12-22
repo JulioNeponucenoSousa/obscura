@@ -253,9 +253,9 @@ def menu_gerenciamento_alfabetos(alfabeto_ativo):
                     else:
                         alfabeto_ativo = selecionado
                         print('Alfabeto ativo restaurado com sucesso.')
-                        
-                else:
-                    print(f"Alfabeto '{nome}' excluído com sucesso!")
+
+            else:
+                print(f"Alfabeto '{nome}' excluído com sucesso!")
 
 
         # 6 - Exportar alfabeto
